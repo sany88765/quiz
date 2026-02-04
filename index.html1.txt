@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>How Well Do You Know Me?</title>
+
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        background-color: white;
+        transition: background-color 0.4s;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 100vh;
+        margin: 0;
+    }
+    .quiz-box {
+        width: 420px;
+        text-align: center;
+    }
+    button {
+        display: block;
+        width: 100%;
+        margin: 8px 0;
+        padding: 10px;
+        cursor: pointer;
+        font-size: 16px;
+    }
+    img {
+        width: 260px;
+        margin-top: 15px;
+    }
+</style>
+</head>
+
+<body>
+
+<div class="quiz-box" id="quiz"></div>
+
+<!-- Sounds -->
+<audio id="correctSound" src="https://assets.mixkit.co/sfx/preview/mixkit-correct-answer-tone-2870.mp3"></audio>
+<audio id="wrongSound" src="https://assets.mixkit.co/sfx/preview/mixkit-wrong-answer-fail-notification-946.mp3"></audio>
+<audio id="happySound" src="https://assets.mixkit.co/sfx/preview/mixkit-achievement-bell-600.mp3"></audio>
+<audio id="sadSound" src="https://assets.mixkit.co/sfx/preview/mixkit-losing-bleeps-2026.mp3"></audio>
+
+<script>
+const questions = [
+    { q:"What is my favorite color?", options:["Yellow","Purple","Blue","Black"], answer:0, points:1 },
+    { q:"What is my favorite sport?", options:["Football","Athletics","Basketball"], answer:1, points:1 },
+    { q:"How old am I?", options:["18","19","17","20"], answer:1, points:1 },
+    { q:"What is my favorite food?", options:["Rice","Potatoes","Chicken","Eggs"], answer:3, points:1 },
+    { q:"How many times do I train per week?", options:["5 times","4 times","6 times","7 times"], answer:2, points:2 },
+    { q:"What is my specialty in athletics?", options:["Long jump","200 meters","400 meters","800 meters"], answer:3, points:2 },
+    { q:"What do I love most about my girl?", options:["Her beauty","Her intelligence","Everything about her"], answer:2, points:2 }
+];
+
+let index = 0;
+let score = 0;
+
+const quiz = document.getElementById("quiz");
+const correctSound = document.getElementById("correctSound");
+const wrongSound = document.getElementById("wrongSound");
+const happySound = document.getElementById("happySound");
+const sadSound = document.getElementById("sadSound");
+
+function showQuestion() {
+    document.body.style.backgroundColor = "white";
+    const q = questions[index];
+    quiz.innerHTML = `<h3>${q.q}</h3>`;
+    q.options.forEach((opt, i) => {
+        const btn = document.createElement("button");
+        btn.textContent = opt;
+        btn.onclick = () => checkAnswer(i);
+        quiz.appendChild(btn);
+    });
+}
+
+function checkAnswer(choice) {
+    const q = questions[index];
+    if (choice === q.answer) {
+        score += q.points;
+        document.body.style.backgroundColor = "lightgreen";
+        correctSound.play();
+    } else {
+        document.body.style.backgroundColor = "lightcoral";
+        wrongSound.play();
+    }
+
+    setTimeout(() => {
+        index++;
+        index < questions.length ? showQuestion() : showResult();
+    }, 800);
+}
+
+function showResult() {
+    quiz.innerHTML = "";
+    const percent = Math.round((score / 10) * 100);
+
+    if (score >= 6) {
+        happySound.play();
+        quiz.innerHTML = `
+            <h2>${score}/10 – ${percent}%</h2>
+            <p>I love you my darling</p>
+            <img src="https://media.tenor.com/3G3JY6o7zKIAAAAC/cute-cartoon-kiss.gif">
+        `;
+    } else {
+        sadSound.play();
+        quiz.innerHTML = `
+            <h2>${score}/10 – ${percent}%</h2>
+            <p>You hate me</p>
+            <img src="https://media.tenor.com/0kKp6FJ4xgQAAAAC/cute-cartoon-crying.gif">
+        `;
+    }
+}
+
+showQuestion();
+</script>
+
+</body>
+</html>
